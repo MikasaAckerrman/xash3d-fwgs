@@ -19,8 +19,15 @@ dependencyResolutionManagement {
 	repositories {
 		google()
 		mavenCentral()
+		maven {
+			url = uri("https://central.sonatype.com/repository/maven-snapshots/")
+			content {
+				includeGroup("in.dragonbra")
+			}
+		}
 	}
 }
 
 rootProject.name = "Xash3D FWGS"
 include(":app")
+include(":steamcore")

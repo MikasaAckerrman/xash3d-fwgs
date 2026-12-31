@@ -45,13 +45,14 @@ extensions.configure<ApplicationExtension> {
 	}
 
 	compileOptions {
-		sourceCompatibility = JavaVersion.VERSION_11
-		targetCompatibility = JavaVersion.VERSION_11
+		isCoreLibraryDesugaringEnabled = true
+		sourceCompatibility = JavaVersion.VERSION_17
+		targetCompatibility = JavaVersion.VERSION_17
 	}
 
 	kotlin {
 		compilerOptions {
-			jvmTarget = JvmTarget.JVM_11
+			jvmTarget = JvmTarget.JVM_17
 		}
 	}
 
@@ -128,6 +129,10 @@ extensions.configure<ApplicationExtension> {
 }
 
 dependencies {
+	implementation(project(":steamcore"))
+	implementation(libs.zxing.core)
+	coreLibraryDesugaring(libs.desugar.jdk.libs)
+
 	implementation(libs.material)
 
 	implementation(libs.appcompat)
