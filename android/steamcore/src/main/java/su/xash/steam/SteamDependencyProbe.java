@@ -6,6 +6,8 @@ import in.dragonbra.javasteam.steam.steamclient.callbackmgr.CallbackMsg;
 import in.dragonbra.javasteam.steam.steamclient.callbacks.ConnectedCallback;
 import in.dragonbra.javasteam.steam.steamclient.callbacks.DisconnectedCallback;
 import in.dragonbra.javasteam.steam.steamclient.configuration.SteamConfiguration;
+import in.dragonbra.javasteam.util.log.LogListener;
+import in.dragonbra.javasteam.util.log.LogManager;
 
 import java.net.InetSocketAddress;
 import java.util.concurrent.TimeUnit;
@@ -26,12 +28,36 @@ public final class SteamDependencyProbe {
 	}
 
 	public static void run(Sink sink) {
+		LogListener listener = new LogListener() {
+			@Override
+			public void onLog(Class<?> clazz, String message, Throwable throwable) {
+				sink.log("jm.log " + clazz.getSimpleName() + ": " + message + describe(throwable));
+			}
+
+			@Override
+			public void onError(Class<?> clazz, String message, Throwable throwable) {
+				sink.log("jm.error " + clazz.getSimpleName() + ": " + message + describe(throwable));
+			}
+
+			private String describe(Throwable throwable) {
+				if (throwable == null) {
+					return "";
+				}
+				StringBuilder text = new StringBuilder(" (").append(throwable);
+				StackTraceElement[] frames = throwable.getStackTrace();
+				for (int i = 0; i < Math.min(frames.length, 8); i++) {
+					text.append(" | ").append(frames[i]);
+				}
+				return text.append(')').toString();
+			}
+		};
 		SteamConfiguration configuration = SteamConfiguration.create(builder ->
 			builder.withProtocolTypes(ProtocolTypes.WEB_SOCKET)
 				.withConnectionTimeout(CONNECTION_TIMEOUT_MS));
 		SteamClient client = new SteamClient(configuration);
 		String result = "no ConnectedCallback within " + CONNECT_TIMEOUT_MS + " ms";
 
+		LogManager.addListener(listener);
 		try {
 			sink.log("probe: connecting (WEB_SOCKET)");
 			client.connect();
@@ -68,6 +94,7 @@ public final class SteamDependencyProbe {
 		} catch (Throwable t) {
 			result = "error " + t.getClass().getSimpleName() + ": " + t.getMessage();
 		} finally {
+			LogManager.removeListener(listener);
 			try {
 				client.disconnect();
 			} catch (Throwable t) {

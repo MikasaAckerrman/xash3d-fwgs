@@ -19,6 +19,6 @@ tasks.withType<JavaCompile>().configureEach {
 dependencies {
 	implementation(libs.javasteam)
 	implementation(libs.protobuf.java)
-	implementation(libs.okhttp.jvm)
+	implementation(libs.okhttp)
 	implementation(libs.gson)
 }

@@ -115,3 +115,14 @@
 -dontwarn javax.annotation.processing.Processor
 -dontwarn javax.annotation.processing.AbstractProcessor
 -dontwarn javax.annotation.processing.SupportedOptions
+
+# JavaSteam accesses generated protobuf messages via reflection:
+# ClientMsgProtobuf calls Class.getMethod("newBuilder"), and GeneratedMessage's
+# FieldAccessorTable reflects fields and accessors on message/builder classes.
+-keep class com.google.protobuf.** { *; }
+-keep class in.dragonbra.javasteam.protobufs.** { *; }
+
+# MsgBase/ClientMsg/Msg instantiate generated header/body classes via getDeclaredConstructor().
+-keepclassmembers class in.dragonbra.javasteam.generated.** {
+    <init>();
+}

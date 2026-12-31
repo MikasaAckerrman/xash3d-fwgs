@@ -11,7 +11,8 @@ plugins {
 extensions.configure<ApplicationExtension> {
 	namespace = "su.xash.engine"
 	ndkVersion = "29.0.14206865"
-	compileSdk = 35
+	compileSdk = 37
+	compileSdkMinor = 0
 
 	defaultConfig {
 		applicationId = "su.xash.engine"
@@ -21,6 +22,7 @@ extensions.configure<ApplicationExtension> {
 		targetSdk = 35
 
 		buildConfigField("String", "GIT_HASH", "\"${getGitHash()}\"")
+		buildConfigField("boolean", "STEAM_PROBE_ENABLED", "false")
 
 		externalNativeBuild {
 			val engineRoot = projectDir.parentFile.parent
@@ -104,6 +106,7 @@ extensions.configure<ApplicationExtension> {
 				getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
 			)
 			buildConfigField("boolean", "ENABLE_AUTO_UPDATE", "false")
+			buildConfigField("boolean", "STEAM_PROBE_ENABLED", "true")
 		}
 
 		release {
@@ -123,6 +126,7 @@ extensions.configure<ApplicationExtension> {
 			initWith(getByName("release"))
 			applicationIdSuffix = ".test"
 			buildConfigField("boolean", "ENABLE_AUTO_UPDATE", "true")
+			buildConfigField("boolean", "STEAM_PROBE_ENABLED", "true")
 			signingConfig = signingConfigs.getByName("androidDebugKey")
 		}
 	}

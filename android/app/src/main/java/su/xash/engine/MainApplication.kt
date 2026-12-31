@@ -12,7 +12,9 @@ class MainApplication : Application() {
 		if (BuildConfig.DEBUG) {
 			// enable strict mode to detect memory leaks etc.
 			StrictMode.enableDefaults()
+		}
 
+		if (BuildConfig.STEAM_PROBE_ENABLED) {
 			Thread({
 				SteamDependencyProbe.run { message -> Log.i("SteamProbe", message) }
 			}, "steam-probe").start()
