@@ -16,9 +16,14 @@ tasks.withType<JavaCompile>().configureEach {
 	options.encoding = "UTF-8"
 }
 
+tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+	systemProperty("steam.live", providers.systemProperty("steam.live").orElse("false").get())
+}
+
 dependencies {
 	implementation(libs.javasteam)
 	implementation(libs.protobuf.java)
 	implementation(libs.okhttp)
 	implementation(libs.gson)
+	testImplementation(libs.junit)
 }
