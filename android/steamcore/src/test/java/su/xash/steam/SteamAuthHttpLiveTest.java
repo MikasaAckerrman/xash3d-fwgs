@@ -32,9 +32,8 @@ public class SteamAuthHttpLiveTest {
 		assertEquals(2048, key.getModulus().bitLength());
 		assertTrue(key.getExponent().signum() > 0);
 		String encrypted = SteamAuthHttp.encryptPassword("not-a-real-password", key);
-		assertEquals(343, encrypted.length());
-		assertTrue(encrypted.endsWith("="));
-		assertFalse(encrypted.endsWith("=="));
+		assertEquals(344, encrypted.length());
+		assertTrue(encrypted.endsWith("=="));
 	}
 
 	@Test

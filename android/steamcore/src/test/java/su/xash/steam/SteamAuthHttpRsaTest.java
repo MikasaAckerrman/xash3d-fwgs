@@ -13,12 +13,11 @@ import java.util.Base64;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class SteamAuthHttpRsaTest {
 	@Test
-	public void encryptPasswordUsesJavaSteamDropLastOneBehavior() throws Exception {
+	public void encryptPasswordUsesStandardPaddedBase64() throws Exception {
 		KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
 		generator.initialize(2048);
 		KeyPair pair = generator.generateKeyPair();
@@ -28,13 +27,11 @@ public class SteamAuthHttpRsaTest {
 		String password = "correct horse battery staple";
 		String encryptedPassword = SteamAuthHttp.encryptPassword(password, key);
 
-		// 256-byte ciphertext => 344 Base64 chars ending in "=="; dropLast(1) => 343 chars with "=".
-		assertEquals(343, encryptedPassword.length());
-		assertTrue(encryptedPassword.endsWith("="));
-		assertFalse(encryptedPassword.endsWith("=="));
+		// 256-byte ciphertext => 344 standard Base64 chars ending in "==".
+		assertEquals(344, encryptedPassword.length());
+		assertTrue(encryptedPassword.endsWith("=="));
 
-		// JavaSteam sends the 343-char value; adding the removed '=' restores standard Base64.
-		byte[] ciphertext = Base64.getDecoder().decode(encryptedPassword + "=");
+		byte[] ciphertext = Base64.getDecoder().decode(encryptedPassword);
 		assertEquals(256, ciphertext.length);
 		Cipher cipher = Cipher.getInstance("RSA/ECB/PKCS1Padding");
 		cipher.init(Cipher.DECRYPT_MODE, pair.getPrivate());
@@ -42,7 +39,7 @@ public class SteamAuthHttpRsaTest {
 		assertArrayEquals(password.getBytes(StandardCharsets.UTF_8), plaintext);
 
 		String expected = Base64.getEncoder().encodeToString(ciphertext);
-		assertEquals(expected.substring(0, expected.length() - 1), encryptedPassword);
+		assertEquals(expected, encryptedPassword);
 	}
 
 	@Test
@@ -53,8 +50,8 @@ public class SteamAuthHttpRsaTest {
 		RSAPublicKey publicKey = (RSAPublicKey) pair.getPublic();
 		RsaKey key = new RsaKey(publicKey.getModulus(), publicKey.getPublicExponent(), 0L);
 		String encrypted = SteamAuthHttp.encryptPassword("x", key);
-		assertEquals(343, encrypted.length());
+		assertEquals(344, encrypted.length());
 		assertEquals('=', encrypted.charAt(encrypted.length() - 1));
-		assertTrue(new BigInteger(1, Base64.getDecoder().decode(encrypted + "=")).signum() > 0);
+		assertTrue(new BigInteger(1, Base64.getDecoder().decode(encrypted)).signum() > 0);
 	}
 }

@@ -287,12 +287,11 @@ public class SteamAuthHttpTest {
 	}
 
 	@Test
-	public void credentialsRequestUsesExactProtobufAndDropLastBase64() throws Exception {
+	public void credentialsRequestUsesExactProtobufAndStandardBase64() throws Exception {
 		RsaKey key = testRsaKey();
 		String encryptedPassword = SteamAuthHttp.encryptPassword("sample-password", key);
-		assertEquals(343, encryptedPassword.length());
-		assertTrue(encryptedPassword.endsWith("="));
-		assertFalse(encryptedPassword.endsWith("=="));
+		assertEquals(344, encryptedPassword.length());
+		assertTrue(encryptedPassword.endsWith("=="));
 
 		CAuthentication_BeginAuthSessionViaCredentials_Response response =
 			CAuthentication_BeginAuthSessionViaCredentials_Response.newBuilder()

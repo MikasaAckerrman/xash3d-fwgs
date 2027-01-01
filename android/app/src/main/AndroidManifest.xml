@@ -93,6 +93,12 @@
 
 		<!-- the window is always fullscreen, so the system ignores windowSoftInputMode and SoftKeyboardPan pans the view on its own -->
 		<activity
+			android:name=".SteamLoginActivity"
+			android:exported="false"
+			android:label="@string/steam_login"
+			android:windowSoftInputMode="adjustResize" />
+
+		<activity
 			android:name=".XashActivity"
 			android:alwaysRetainTaskState="true"
 			android:configChanges="orientation|uiMode|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation|touchscreen"

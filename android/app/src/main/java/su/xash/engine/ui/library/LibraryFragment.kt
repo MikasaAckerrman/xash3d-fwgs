@@ -25,6 +25,7 @@ import androidx.navigation.fragment.findNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import su.xash.engine.BuildConfig
 import su.xash.engine.R
+import su.xash.engine.SteamLoginActivity
 import su.xash.engine.adapters.GameAdapter
 import su.xash.engine.databinding.FragmentLibraryBinding
 
@@ -153,6 +154,9 @@ class LibraryFragment : Fragment(), MenuProvider {
 
 	override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
 		when (menuItem.itemId) {
+			R.id.action_steam -> {
+				startActivity(Intent(requireContext(), SteamLoginActivity::class.java))
+			}
 			R.id.action_settings -> {
 				findNavController().navigate(R.id.action_libraryFragment_to_appSettingsFragment)
 			}

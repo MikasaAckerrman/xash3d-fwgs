@@ -81,4 +81,26 @@
 	<string name="engine_update_up_to_date">You\'re already on the latest build.</string>
 	<string name="engine_update_check_failed">Couldn\'t check for updates. Check your connection and try again.</string>
 	<string name="engine_install_failed">Update install failed: %1$s</string>
+	<string name="steam_login">Steam</string>
+	<string name="steam_back">Back</string>
+	<string name="steam_sign_in_qr">Sign in with QR</string>
+	<string name="steam_sign_in_password">Sign in with password</string>
+	<string name="steam_qr_hint">Open Steam Mobile and scan this QR code.</string>
+	<string name="steam_qr_description">Steam sign-in QR code</string>
+	<string name="steam_qr_refresh">Refresh QR code</string>
+	<string name="steam_qr_url_label">Or open this link in Steam:\n%1$s</string>
+	<string name="steam_account_hint">Account name</string>
+	<string name="steam_password_hint">Password</string>
+	<string name="steam_sign_in">Sign in</string>
+	<string name="steam_guard_hint">Steam Guard code</string>
+	<string name="steam_guard_email">Enter the Steam Guard code from your email.</string>
+	<string name="steam_guard_device">Enter the Steam Guard code from Steam Mobile.</string>
+	<string name="steam_guard_submit">Submit code</string>
+	<string name="steam_device_confirm">Confirm this sign-in in Steam Mobile, then wait for the status to update.</string>
+	<string name="steam_set_in_game">Set In-Game (CS 1.6)</string>
+	<string name="steam_clear_game">Clear Game</string>
+	<string name="steam_retry">Retry</string>
+	<string name="steam_logout">Log out</string>
+	<string name="steam_identity_both">Account: %1$s\nSteamID64: %2$d</string>
+	<string name="steam_identity_id">SteamID64: %1$d</string>
 </resources>

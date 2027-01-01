@@ -256,10 +256,10 @@ public final class SteamAuthHttp {
 	}
 
 	/**
-	 * Encrypts the UTF-8 password with RSA/PKCS1 and repeats JavaSteam's exact Base64 behavior:
-	 * standard Base64 followed by removing exactly one last character. For a 2048-bit key the
-	 * 256-byte ciphertext encodes to 344 chars ending with {@code ==}; the result is 343 chars
-	 * ending with one {@code =}.
+	 * Encrypts the UTF-8 password with RSA/PKCS1 and returns standard padded Base64, matching
+	 * SteamKit2 and the documented protocol (for a 2048-bit key: 256 bytes -> 344 chars ending
+	 * with {@code ==}). The JavaSteam snapshot's {@code dropLast(1)} leaves a malformed 343-char
+	 * value with one trailing {@code =} and was rejected by Steam with EResult 5 on G2.
 	 */
 	public static String encryptPassword(String password, RsaKey key) {
 		if (password == null) {
@@ -278,7 +278,7 @@ public final class SteamAuthHttp {
 			if (base64.isEmpty()) {
 				throw new IllegalStateException("empty encrypted password");
 			}
-			return base64.substring(0, base64.length() - 1);
+			return base64;
 		} catch (GeneralSecurityException e) {
 			throw new IllegalStateException("RSA encryption failed", e);
 		}

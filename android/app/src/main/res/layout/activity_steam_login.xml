@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:fillViewport="true"
+	android:background="?android:attr/colorBackground">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:orientation="vertical"
+		android:padding="16dp">
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:gravity="center_vertical"
+			android:orientation="horizontal">
+
+			<Button
+				android:id="@+id/steamBackButton"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:minWidth="48dp"
+				android:text="@string/steam_back" />
+
+			<TextView
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="12dp"
+				android:layout_weight="1"
+				android:text="@string/steam_login"
+				android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+		</LinearLayout>
+
+		<TextView
+			android:id="@+id/steamStatusText"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="12dp"
+			android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+		<ProgressBar
+			android:id="@+id/steamProgress"
+			style="?android:attr/progressBarStyleHorizontal"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="8dp"
+			android:indeterminate="true"
+			android:visibility="gone" />
+
+		<TextView
+			android:id="@+id/steamErrorText"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="8dp"
+			android:textAppearance="?attr/textAppearanceBodyMedium"
+			android:textColor="?attr/colorError"
+			android:visibility="gone" />
+
+		<LinearLayout
+			android:id="@+id/steamIdentitySection"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="16dp"
+			android:orientation="vertical"
+			android:visibility="gone">
+
+			<TextView
+				android:id="@+id/steamIdentityText"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:textAppearance="?attr/textAppearanceBodyLarge"
+				android:textIsSelectable="true" />
+
+			<TextView
+				android:id="@+id/steamPresenceText"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="8dp"
+				android:textAppearance="?attr/textAppearanceBodyMedium" />
+
+			<Button
+				android:id="@+id/steamInGameButton"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="16dp"
+				android:text="@string/steam_set_in_game" />
+
+			<Button
+				android:id="@+id/steamClearGameButton"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="8dp"
+				android:text="@string/steam_clear_game" />
+
+			<Button
+				android:id="@+id/steamRetryButton"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="8dp"
+				android:text="@string/steam_retry"
+				android:visibility="gone" />
+
+			<Button
+				android:id="@+id/steamLogoutButton"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="8dp"
+				android:text="@string/steam_logout" />
+		</LinearLayout>
+
+		<LinearLayout
+			android:id="@+id/steamLoginSection"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="16dp"
+			android:orientation="vertical">
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="horizontal">
+
+				<Button
+					android:id="@+id/steamModeQrButton"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:text="@string/steam_sign_in_qr" />
+
+				<Button
+					android:id="@+id/steamModeCredentialsButton"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_marginStart="8dp"
+					android:layout_weight="1"
+					android:text="@string/steam_sign_in_password" />
+			</LinearLayout>
+
+			<LinearLayout
+				android:id="@+id/steamQrSection"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="16dp"
+				android:gravity="center_horizontal"
+				android:orientation="vertical">
+
+				<TextView
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/steam_qr_hint"
+					android:textAppearance="?attr/textAppearanceBodyMedium" />
+
+				<ImageView
+					android:id="@+id/steamQrImage"
+					android:layout_width="260dp"
+					android:layout_height="260dp"
+					android:layout_marginTop="12dp"
+					android:background="@android:color/white"
+					android:contentDescription="@string/steam_qr_description"
+					android:padding="8dp"
+					android:scaleType="fitCenter" />
+
+				<TextView
+					android:id="@+id/steamQrUrl"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="8dp"
+					android:textAppearance="?attr/textAppearanceBodySmall"
+					android:textIsSelectable="true" />
+
+				<Button
+					android:id="@+id/steamQrRefreshButton"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="8dp"
+					android:text="@string/steam_qr_refresh" />
+			</LinearLayout>
+
+			<LinearLayout
+				android:id="@+id/steamCredentialsSection"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="16dp"
+				android:orientation="vertical"
+				android:visibility="gone">
+
+				<EditText
+					android:id="@+id/steamAccountInput"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:hint="@string/steam_account_hint"
+					android:importantForAutofill="no"
+					android:inputType="textNoSuggestions"
+					android:singleLine="true" />
+
+				<EditText
+					android:id="@+id/steamPasswordInput"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="8dp"
+					android:hint="@string/steam_password_hint"
+					android:importantForAutofill="no"
+					android:inputType="textPassword"
+					android:singleLine="true" />
+
+				<Button
+					android:id="@+id/steamCredentialButton"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="12dp"
+					android:text="@string/steam_sign_in" />
+
+				<LinearLayout
+					android:id="@+id/steamGuardSection"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="16dp"
+					android:orientation="vertical"
+					android:visibility="gone">
+
+					<TextView
+						android:id="@+id/steamGuardLabel"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:textAppearance="?attr/textAppearanceBodyMedium" />
+
+					<EditText
+						android:id="@+id/steamGuardInput"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="8dp"
+						android:hint="@string/steam_guard_hint"
+						android:importantForAutofill="no"
+						android:inputType="textNoSuggestions"
+						android:singleLine="true" />
+
+					<Button
+						android:id="@+id/steamGuardButton"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="12dp"
+						android:text="@string/steam_guard_submit" />
+				</LinearLayout>
+
+				<TextView
+					android:id="@+id/steamDeviceConfirmText"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="12dp"
+					android:text="@string/steam_device_confirm"
+					android:textAppearance="?attr/textAppearanceBodyMedium"
+					android:visibility="gone" />
+			</LinearLayout>
+		</LinearLayout>
+	</LinearLayout>
+</ScrollView>
