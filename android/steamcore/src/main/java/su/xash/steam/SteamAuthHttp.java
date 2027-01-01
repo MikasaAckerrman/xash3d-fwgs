@@ -201,8 +201,9 @@ public final class SteamAuthHttp {
 			throw new IllegalArgumentException("code is empty");
 		}
 		EAuthSessionGuardType type = EAuthSessionGuardType.forNumber(guardType);
-		if (type == null || type == EAuthSessionGuardType.k_EAuthSessionGuardType_Unknown) {
-			throw new IllegalArgumentException("unknown guardType: " + guardType);
+		if (type != EAuthSessionGuardType.k_EAuthSessionGuardType_EmailCode
+			&& type != EAuthSessionGuardType.k_EAuthSessionGuardType_DeviceCode) {
+			throw new IllegalArgumentException("unsupported guardType: " + guardType);
 		}
 		CAuthentication_UpdateAuthSessionWithSteamGuardCode_Request request =
 			CAuthentication_UpdateAuthSessionWithSteamGuardCode_Request.newBuilder()

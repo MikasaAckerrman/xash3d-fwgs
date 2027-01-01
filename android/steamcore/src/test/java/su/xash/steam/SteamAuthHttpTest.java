@@ -382,6 +382,17 @@ public class SteamAuthHttpTest {
 			assertEquals(Integer.valueOf(5), e.getEresult());
 			assertFalse(e.getMessage().contains("ABCDE"));
 		}
+
+		requests.clear();
+		for (int unsupported : new int[] {0, 1, 4, 5, 6, 7, 99}) {
+			try {
+				http.updateSteamGuardCode(42L, 76561198000000000L, "ABCDE", unsupported);
+				fail("expected IllegalArgumentException for guardType " + unsupported);
+			} catch (IllegalArgumentException e) {
+				assertFalse(e.getMessage() == null);
+			}
+		}
+		assertTrue(requests.isEmpty());
 	}
 
 	@Test

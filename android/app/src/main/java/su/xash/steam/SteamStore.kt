@@ -7,7 +7,6 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import java.math.BigInteger
-import java.security.GeneralSecurityException
 import java.security.KeyPairGenerator
 import java.security.KeyStore
 import java.security.PrivateKey
@@ -37,8 +36,8 @@ class SteamStore(context: Context) {
 		appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
 	fun save(payload: SteamStoreFormat.Payload): Boolean {
-		val plaintext = SteamStoreFormat.encodePayload(payload)
 		return try {
+			val plaintext = SteamStoreFormat.encodePayload(payload)
 			val blob = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
 				SteamStoreApi23.encrypt(plaintext)
 			} else {
@@ -88,8 +87,23 @@ class SteamStore(context: Context) {
 		}
 	}
 
-	fun clear() {
-		prefs.edit().clear().commit()
+	/**
+	 * Clears persisted prefs and removes Android Keystore aliases.
+	 * Returns true only when both the prefs commit and alias removal succeed.
+	 */
+	fun clear(): Boolean {
+		var committed = prefs.edit().clear().commit()
+		try {
+			val store = androidKeyStore()
+			for (alias in arrayOf(KEYSTORE_ALIAS_AES, KEYSTORE_ALIAS_RSA)) {
+				if (store.containsAlias(alias)) {
+					store.deleteEntry(alias)
+				}
+			}
+		} catch (e: Exception) {
+			committed = false
+		}
+		return committed
 	}
 
 	private fun decodeField(value: String?): ByteArray {
@@ -104,6 +118,8 @@ class SteamStore(context: Context) {
 
 	companion object {
 		const val PREFS_NAME = "steam_store"
+		const val KEYSTORE_ALIAS_AES = "steam_store_aes"
+		const val KEYSTORE_ALIAS_RSA = "steam_store_rsa"
 		private const val KEY_VERSION = "version"
 		private const val KEY_WRAP = "wrap"
 		private const val KEY_IV = "iv"
@@ -119,7 +135,7 @@ private fun androidKeyStore(): KeyStore {
 }
 
 private object SteamStoreApi23 {
-	private const val ALIAS = "steam_store_aes"
+	private const val ALIAS = SteamStore.KEYSTORE_ALIAS_AES
 	private const val TRANSFORMATION = "AES/GCM/NoPadding"
 
 	fun encrypt(plaintext: ByteArray): SteamStoreFormat.Blob {
@@ -174,49 +190,69 @@ private object SteamStoreApi23 {
 }
 
 private object SteamStoreLegacy {
-	private const val RSA_ALIAS = "steam_store_rsa"
+	private const val RSA_ALIAS = SteamStore.KEYSTORE_ALIAS_RSA
 	private const val RSA_TRANSFORMATION_OAEP = "RSA/ECB/OAEPWithSHA-256AndMGF1Padding"
 	private const val RSA_TRANSFORMATION_PKCS1 = "RSA/ECB/PKCS1Padding"
 
+	private data class WrapCandidate(val wrapTag: Int, val transformation: String)
+
+	private val WRAP_CANDIDATES = listOf(
+		WrapCandidate(SteamStoreFormat.WRAP_OAEP_SHA256, RSA_TRANSFORMATION_OAEP),
+		WrapCandidate(SteamStoreFormat.WRAP_PKCS1, RSA_TRANSFORMATION_PKCS1)
+	)
+
+	/**
+	 * Encrypts the payload and verifies that the wrapped AES key decrypts back
+	 * to the same key on this device before returning a blob for commit().
+	 * If OAEP cannot roundtrip through AndroidKeyStore, PKCS#1 v1.5 is used
+	 * and its wrap tag is recorded in the blob.
+	 */
 	fun encrypt(context: Context, plaintext: ByteArray): SteamStoreFormat.Blob {
 		ensureRsaKey(context)
 		val aesKey = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+		val aesKeyBytes = aesKey.encoded ?: throw IllegalStateException("AES key has no encoding")
 		val encrypted = AesGcmBox.encrypt(aesKey, plaintext)
 		val publicKey = androidKeyStore().getCertificate(RSA_ALIAS)?.publicKey
 			?: throw IllegalStateException("missing RSA key")
-		val aesKeyBytes = aesKey.encoded ?: throw IllegalStateException("AES key has no encoding")
-		val oaep = tryEncrypt(RSA_TRANSFORMATION_OAEP, publicKey, aesKeyBytes)
-		val wrapped: ByteArray
-		val wrapTag: Int
-		if (oaep != null) {
-			wrapped = oaep
-			wrapTag = SteamStoreFormat.WRAP_OAEP_SHA256
-		} else {
-			wrapped = tryEncrypt(RSA_TRANSFORMATION_PKCS1, publicKey, aesKeyBytes)
-				?: throw IllegalStateException("RSA wrap failed")
-			wrapTag = SteamStoreFormat.WRAP_PKCS1
+		for (candidate in WRAP_CANDIDATES) {
+			val wrapped = tryEncrypt(candidate.transformation, publicKey, aesKeyBytes) ?: continue
+			if (verifyWrappedKey(candidate.wrapTag, wrapped, aesKeyBytes)) {
+				return SteamStoreFormat.Blob(
+					SteamStoreFormat.VERSION,
+					candidate.wrapTag,
+					encrypted.iv,
+					wrapped,
+					encrypted.ciphertext
+				)
+			}
 		}
-		return SteamStoreFormat.Blob(
-			SteamStoreFormat.VERSION,
-			wrapTag,
-			encrypted.iv,
-			wrapped,
-			encrypted.ciphertext
-		)
+		throw IllegalStateException("RSA wrap roundtrip failed")
 	}
 
 	fun decrypt(blob: SteamStoreFormat.Blob): ByteArray {
+		val aesKeyBytes = unwrap(blob.wrapAlgorithm, blob.wrappedKey)
+		return AesGcmBox.decrypt(SecretKeySpec(aesKeyBytes, "AES"), blob.iv, blob.ciphertext)
+	}
+
+	private fun verifyWrappedKey(wrapTag: Int, wrappedKey: ByteArray, expected: ByteArray): Boolean {
+		return try {
+			unwrap(wrapTag, wrappedKey).contentEquals(expected)
+		} catch (e: Exception) {
+			false
+		}
+	}
+
+	private fun unwrap(wrapTag: Int, wrappedKey: ByteArray): ByteArray {
 		val privateKey = androidKeyStore().getKey(RSA_ALIAS, null) as? PrivateKey
 			?: throw IllegalStateException("missing RSA key")
-		val transformation = when (blob.wrapAlgorithm) {
+		val transformation = when (wrapTag) {
 			SteamStoreFormat.WRAP_OAEP_SHA256 -> RSA_TRANSFORMATION_OAEP
 			SteamStoreFormat.WRAP_PKCS1 -> RSA_TRANSFORMATION_PKCS1
 			else -> throw IllegalArgumentException("unsupported wrap algorithm")
 		}
 		val cipher = Cipher.getInstance(transformation)
 		cipher.init(Cipher.DECRYPT_MODE, privateKey)
-		val aesKeyBytes = cipher.doFinal(blob.wrappedKey)
-		return AesGcmBox.decrypt(SecretKeySpec(aesKeyBytes, "AES"), blob.iv, blob.ciphertext)
+		return cipher.doFinal(wrappedKey)
 	}
 
 	private fun ensureRsaKey(context: Context) {
@@ -247,7 +283,7 @@ private object SteamStoreLegacy {
 			val cipher = Cipher.getInstance(transformation)
 			cipher.init(Cipher.ENCRYPT_MODE, publicKey)
 			cipher.doFinal(data)
-		} catch (e: GeneralSecurityException) {
+		} catch (e: Exception) {
 			null
 		}
 	}
